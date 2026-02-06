@@ -13,7 +13,8 @@ from collections import Counter
 from typing import List
 import numpy as np
 import pandas as pd
-
+from dataclasses import dataclass, field
+from typing import List
 
 class RegressionType(Enum):
     """Type of regression"""
@@ -27,48 +28,32 @@ class SplitPointMethod(Enum):
     MEDIAN = 2  # unused
     SYSTEMATIC = 3  # unused
 
+@dataclass
 class Settings:
     """The settings object holds model parameters. This should probably just be a dictionary."""
-
-    def __init__(
-        self,
-        data_dir,
-        dsc_file,
-        model=RegressionType.PIECEWISE_CONSTANT,
-        out_file=None,
-        max_depth=10,
-        min_samples_leaf=6,
-        input_file=None,
-        overwrite_data_txt=None,
-    ):
-        self.datafile_name = None
-        self.dsc_file = None
-        self.datafile_start_line_idx = None
-        self.col_data = pd.DataFrame()
-        self.model = RegressionType.PIECEWISE_CONSTANT
-        self.data_dir = data_dir
-        self.model = model
-        self.dsc_file = dsc_file
-        self.max_depth = max_depth
-        # The reference program has a formula to calculate this but we do not
-        self.min_samples_leaf = min_samples_leaf
-        self.input_file = input_file
-        # GUIDE output file can be given to be used for tree comparisons during
-        # testing
-        self.out_file = out_file
-        self.interactions_on = False
-        # Use this argument filename in place of whatever is at top of .dsc
-        # file
-        self.overwrite_data_text = overwrite_data_txt
-        self.missing_vals = []
-        self.df: pd.DataFrame = pd.DataFrame()
-        self.idx_active: np.ndarray = np.ndarray(shape=0)
-        self.split_vars = []
-        self.categorical_vars = []
-        self.numeric_vars = []
-        self.dependent_var = None
-        self.weight_var = []
-        self.roles = {}
+    data_dir: str
+    dsc_file: str
+    model: RegressionType = RegressionType.PIECEWISE_CONSTANT
+    out_file: str = None
+    max_depth: int = 10
+    min_samples_leaf: int = 6
+    input_file: str = None
+    overwrite_data_text: str = None
+    df: pd.DataFrame = None
+    tgt: str = None
+    col_date: pd.DataFrame = None
+    datafile_name: str = None
+    datafile_start_line_idx: str = None
+    col_data: pd.DataFrame = None
+    dependent_var: str = None
+    interactions_on: bool = False
+    weight_var: list = field(default_factory=list)
+    split_vars: list = field(default_factory=list)
+    missing_vals: list = field(default_factory=list)
+    categorical_vars: list = field(default_factory=list)
+    numeric_vars: list = field(default_factory=list)
+    roles: dict = field(default_factory=dict)
+    idx_active: np.ndarray = field(default_factory=lambda: np.ndarray(shape=0))
 
 
 def _vars_by_role(df, char: str) -> List[str]:
